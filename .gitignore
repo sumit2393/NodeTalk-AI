@@ -3,3 +3,6 @@ dist
 .env
 *.log.env*
 infra/aws/task-definition.json
+task-definition.json
+.DS_Store
+Thumbs.db
