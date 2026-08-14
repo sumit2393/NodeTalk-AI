@@ -1,0 +1,70 @@
+{
+  "family": "insightpilot-api",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::990151164649:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "insightpilot-api",
+      "image": "990151164649.dkr.ecr.ap-south-1.amazonaws.com/insightpilot-api:latest",
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "POSTGRES_HOST",
+          "value": "insightpilot.c3kwggeq0lr1.ap-south-1.rds.amazonaws.com"
+        },
+        { "name": "POSTGRES_PORT", "value": "5432" },
+        { "name": "POSTGRES_DB", "value": "insightpilot" },
+        { "name": "POSTGRES_USER", "value": "insightpilot_user" },
+{ "name": "POSTGRES_PASSWORD", "value": "InsightPilot123" }  ,   
+   {
+          "name": "MONGO_URI",
+          "value": "mongodb+srv://macdesksumit_db_user:11ZWGtQGKJpKLvbx@cluster0.ao6volb.mongodb.net/?appName=Cluster0"
+        },
+        { "name": "REDIS_HOST", "value": "vocal-kingfish-190415.upstash.io" },
+        { "name": "REDIS_PORT", "value": "6379" },
+        {
+          "name": "REDIS_PASSWORD",
+          "value": "gQAAAAAAAufPAAIgcDE1YTczMTdiOTEyNmI0ODMwOWIyZTVkNzdkMDU1MDUyNA"
+        },
+        {
+          "name": "GROQ_API_KEY",
+          "value": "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"
+        },
+        {
+          "name": "HUGGINGFACE_API_KEY",
+          "value": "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"
+        },
+        {
+          "name": "JWT_ACCESS_SECRET",
+          "value": "48dc0e18292e9c60be83e7a1446b87643d7ca931136071f66433cc384bcc6d9ea654c9fbbec058377d3d61da94a6020ee79d911bef016dbb38d89936ed425142"
+        },
+        {
+          "name": "JWT_REFRESH_SECRET",
+          "value": "cc857aa9475faceb5ae06e1279ba81dd84df33afaea94f17b871ec0d3941ade55c2a328ca0b9183e6c15ad53b49c3ea54d798ae4fde27ce3443926262588f75c"
+        },
+        { "name": "JWT_ACCESS_EXPIRES_IN", "value": "15m" },
+        { "name": "JWT_REFRESH_EXPIRES_IN", "value": "7d" },
+        { "name": "AWS_ACCESS_KEY_ID", "value": "AKIA6NCM3YLUVTTYQQFI" },
+        { "name": "AWS_SECRET_ACCESS_KEY", "value": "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" },
+        { "name": "AWS_REGION", "value": "ap-south-1" },
+        { "name": "AWS_S3_BUCKET", "value": "insightpilot-uploads" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/insightpilot-api",
+          "awslogs-region": "ap-south-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

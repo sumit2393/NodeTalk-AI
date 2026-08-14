@@ -1,0 +1,30 @@
+cat > ~/Desktop/insightpilot/.gitignore << 'EOF'
+# Dependencies
+node_modules
+dist
+
+# Environment files
+.env
+.env.*
+.env.production
+.env.local
+
+# AWS sensitive files
+infra/aws/task-definition.json
+**/task-definition.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build
+dist/
+build/
+
+# Docker
+.docker/
+EOF
