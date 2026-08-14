@@ -9,3 +9,4 @@ Thumbs.db
 infra/aws/task-definition.json
 infra/aws/task-def-current.json
 infra/aws/*.json
+task-def-current.json
