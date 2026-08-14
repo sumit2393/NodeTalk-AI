@@ -6,3 +6,6 @@ infra/aws/task-definition.json
 task-def-current.json
 .DS_Store
 Thumbs.db
+infra/aws/task-definition.json
+infra/aws/task-def-current.json
+infra/aws/*.json
