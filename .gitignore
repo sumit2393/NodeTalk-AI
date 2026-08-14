@@ -3,6 +3,6 @@ dist
 .env
 *.log.env*
 infra/aws/task-definition.json
-task-definition.json
+task-def-current.json
 .DS_Store
 Thumbs.db
