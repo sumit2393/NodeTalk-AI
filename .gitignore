@@ -2,3 +2,4 @@ node_modules
 dist
 .env
 *.log.env*
+infra/aws/task-definition.json
