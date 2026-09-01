@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import dotenv from 'dotenv';
+import path from 'path';
 
-dotenv.config({ path: '../../.env' });
+const envPath = path.resolve(__dirname, '../../.env');
+dotenv.config({ path: envPath });
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
@@ -35,6 +37,7 @@ const envSchema = z.object({
 
 
 GROQ_API_KEY: z.string().optional(),
+GROQ_MODEL: z.string().default('llama-3.3-70b-versatile'),
 HUGGINGFACE_API_KEY: z.string(),
 
   //mino

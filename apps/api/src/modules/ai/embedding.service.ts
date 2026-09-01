@@ -3,18 +3,34 @@ import {pgPool} from '../../config/database';
 import {env} from '../../config/env';
 import { HfInference } from '@huggingface/inference';
 
+const getHfClient = () => {
+  if (!env.HUGGINGFACE_API_KEY) {
+    throw new Error('HUGGINGFACE_API_KEY is missing in environment.');
+  }
 
-const hf = new HfInference(env.HUGGINGFACE_API_KEY);
+  return new HfInference(env.HUGGINGFACE_API_KEY);
+};
 
 export class EmbeddingService{
 
 async createEmbedding(text:string):Promise<number[]>{
+  try {
+    const hf = getHfClient();
+    const response = await hf.featureExtraction({
+      model: 'sentence-transformers/all-MiniLM-L6-v2',
+      inputs: text,
+    }) as number[];
 
-const response = await hf.featureExtraction({
-         model: 'sentence-transformers/all-MiniLM-L6-v2',
-    inputs:text,
-})as number[];
-return response;
+    if (!Array.isArray(response)) {
+      throw new Error('Unexpected Hugging Face response format.');
+    }
+
+    return response;
+  } catch (error: any) {
+    const message = error?.message || 'Unknown Hugging Face error';
+    console.error('❌ Hugging Face embedding failed:', message);
+    throw new Error(`Embedding service failed: ${message}`);
+  }
 }
 async embedDatasource(
     datasourceId:string,

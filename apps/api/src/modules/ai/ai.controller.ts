@@ -157,9 +157,14 @@ export class AiController {
       });
 
     } catch (error: any) {
-        console.error('❌ embedDatasource error:', error.message);
-    console.error('❌ Stack:', error.stack);
-      res.status(500).json({ success: false, message: error.message });
+      const message = error?.message || 'Embedding failed';
+      console.error('❌ embedDatasource error:', message);
+      console.error('❌ Stack:', error?.stack || error);
+
+      res.status(502).json({
+        success: false,
+        message: `Datasource embedding failed: ${message}`
+      });
     }
   }
 }

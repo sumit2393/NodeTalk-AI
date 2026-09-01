@@ -9,9 +9,9 @@ export const pgPool = new Pool({
   database: env.POSTGRES_DB,
   user: env.POSTGRES_USER,
   password: env.POSTGRES_PASSWORD,
-    ssl: {
-    rejectUnauthorized: false  
-  }
+   ssl: env.NODE_ENV === 'production' 
+    ? { rejectUnauthorized: false }
+    : false,
 });
 
 export const connectPostgres = async (): Promise<void> => {
