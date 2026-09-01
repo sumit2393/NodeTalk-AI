@@ -1,14 +1,35 @@
-node_modules
-dist
+# Dependencies
+node_modules/
+dist/
+
+# Environment and secrets
 .env
-*.log.env*
-infra/aws/task-definition.json
-task-def-current.json
-.DS_Store
-Thumbs.db
+.env.*
+.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.keystore
+*.jks
+*.log
+*.log.*
+
+# AWS / deployment secrets
+infra/aws/*.json
 infra/aws/task-definition.json
 infra/aws/task-def-current.json
-infra/aws/*.json
+**/task-definition.json
 task-def-current.json
-insightpilot_dump.sql
+**/*.tfvars
+
+# Database dumps / local data
 *.sql
+*.sqlite
+*.db
+insightpilot_dump.sql
+
+# OS files
+.DS_Store
+Thumbs.db
