@@ -1,7 +1,7 @@
-# Nexora — AI Data Intelligence Platform
+# NodeTalk — AI Data Intelligence Platform
 
 
-Nexora is a production-grade multi-tenant SaaS platform where teams upload CSV data and interact with it using natural language — powered by RAG (Retrieval Augmented Generation).
+NodeTalk is a production-grade multi-tenant SaaS platform where teams upload CSV data and interact with it using natural language — powered by RAG (Retrieval Augmented Generation).
 
 **"Which product had the highest revenue last quarter?"**
 → AI analyzes your data and responds instantly. No SQL. No analysts needed.

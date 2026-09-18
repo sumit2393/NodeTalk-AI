@@ -37,7 +37,7 @@ const envSchema = z.object({
 
 
 GROQ_API_KEY: z.string().optional(),
-GROQ_MODEL: z.string().default('llama-3.3-70b-versatile'),
+GROQ_MODEL: z.string().default('groq/compound'),
 HUGGINGFACE_API_KEY: z.string(),
 
   //mino

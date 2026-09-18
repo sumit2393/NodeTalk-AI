@@ -28,7 +28,7 @@ task-def-current.json
 *.sql
 *.sqlite
 *.db
-insightpilot_dump.sql
+node-talk_dump.sql
 
 # OS files
 .DS_Store

@@ -1,11 +1,7 @@
 import { pgPool } from "../../config/database";
 import { embeddingService } from "./embedding.service";
 import { env } from "../../config/env";
-
-const normalizeModelName = (model?: string) => {
-  if (!model) return 'compound';
-  return model.trim().replace(/^(groq|qwen)\//i, '').trim();
-};
+import { RagService } from "./rag.service";
 
 export class AiService {
   async createConversation(
@@ -31,15 +27,19 @@ export class AiService {
     orgId: string,
     userId: string,
   ) {
+    // Step 1: Similar data dhundo
+    const expandedQuery = await RagService.prototype.expandQuery(query);
     const similarChunks = await embeddingService.similaritySearch(
-      query,
+      expandedQuery,
       orgId,
       datasourceId,
     );
     console.log("👉 similarChunks:", similarChunks.length);
 
+    // Step 2: Context banao
     const context = similarChunks.map((chunk) => chunk.content).join("\n");
 
+    // Step 3: History lo
     const history = await pgPool.query(
       `SELECT role, content FROM messages
        WHERE conversation_id = $1
@@ -48,12 +48,14 @@ export class AiService {
       [conversationId],
     );
 
+    // Step 4: User message save karo
     await pgPool.query(
       `INSERT INTO messages (conversation_id, role, content)
        VALUES ($1, 'user', $2)`,
       [conversationId, query],
     );
 
+    // Step 5: Messages banao
     const messages: any[] = [
       {
         role: "system",
@@ -66,24 +68,22 @@ ${context}`,
       { role: "user", content: query },
     ];
 
-    const candidateModels = Array.from(
-      new Set([
-        normalizeModelName(env.GROQ_MODEL),
-        'compound',
-        'compound-mini',
-        'llama-3.3-70b-versatile',
-        'llama-3.1-70b-versatile',
-        'mixtral-8x7b-32768',
-        'llama-3.1-8b-instant',
-      ].filter(Boolean))
-    );
+    // Available models — priority order
+    const candidateModels = [
+     'groq/compound',
+  'groq/compound-mini',
+  'qwen/qwen3.8-27b',
+  'openai/gpt-oss-20b',
+    ];
 
     let data: any = null;
     let lastError: any = null;
 
+    // Ek ek model try karo
     for (const model of candidateModels) {
       try {
-        console.log('👉 Trying Groq model:', model);
+        console.log('👉 Trying model:', model);
+
         const groqResponse = await fetch(
           'https://api.groq.com/openai/v1/chat/completions',
           {
@@ -106,47 +106,52 @@ ${context}`,
 
           try {
             parsedError = JSON.parse(rawError);
-          } catch (err) {
-            // ignore non-JSON error body
+          } catch {
+            // non-JSON error
           }
 
           lastError = parsedError;
-          console.error(`❌ Groq model ${model} failed:`, parsedError);
+          console.error(`❌ Model ${model} failed:`, parsedError);
 
-          const errorMessage = typeof parsedError?.error?.message === 'string' ? parsedError.error.message.toLowerCase() : '';
-          const errorCode = typeof parsedError?.error?.code === 'string' ? parsedError.error.code : '';
+          const errorCode = parsedError?.error?.code || '';
+          const errorMessage = (parsedError?.error?.message || '').toLowerCase();
 
-          const isModelAccessIssue =
+          // Model access issue — next model try karo
+          const isModelIssue =
             errorCode === 'model_not_found' ||
+            errorCode === 'model_decommissioned' ||
             errorCode === 'model_permission_blocked_project' ||
             errorCode === 'model_permission_blocked_org' ||
-            errorMessage.includes('does not exist or you do not have access') ||
-            errorMessage.includes('blocked at the project level') ||
-            errorMessage.includes('blocked at the organization level');
+            errorMessage.includes('does not exist') ||
+            errorMessage.includes('decommissioned') ||
+            errorMessage.includes('blocked') ||
+            errorMessage.includes('does not support');
 
-          if (isModelAccessIssue) {
+          if (isModelIssue) {
+            console.log(`⏭ Skipping ${model} — trying next...`);
             continue;
           }
 
-          throw new Error(`Groq failed with ${model}: ${JSON.stringify(parsedError)}`);
+          throw new Error(`Groq error: ${JSON.stringify(parsedError)}`);
         }
 
         data = await groqResponse.json() as any;
-        console.log('👉 Groq response ok with model:', model);
+        console.log('✅ Success with model:', model);
         break;
+
       } catch (error: any) {
         lastError = error;
-        console.error('❌ Groq request error:', error);
         const message = (error?.message || '').toLowerCase();
 
-        if (
+        const isModelIssue =
           message.includes('model_not_found') ||
-          message.includes('does not exist or you do not have access') ||
-          message.includes('blocked at the project level') ||
-          message.includes('blocked at the organization level') ||
-          message.includes('model_permission_blocked_project') ||
-          message.includes('model_permission_blocked_org')
-        ) {
+          message.includes('decommissioned') ||
+          message.includes('does not exist') ||
+          message.includes('blocked') ||
+          message.includes('does not support');
+
+        if (isModelIssue) {
+          console.log(`⏭ Skipping ${model} — trying next...`);
           continue;
         }
 
@@ -155,12 +160,12 @@ ${context}`,
     }
 
     if (!data) {
-      const message = lastError?.message || JSON.stringify(lastError || 'Unknown Groq error');
-      throw new Error(`Groq failed for all candidate models: ${message}`);
+      throw new Error(`All models failed: ${lastError?.message || JSON.stringify(lastError)}`);
     }
 
     const answer = data.choices[0].message.content || "";
 
+    // Step 6: Answer save karo
     await pgPool.query(
       `INSERT INTO messages (conversation_id, role, content)
        VALUES ($1, 'assistant', $2)`,

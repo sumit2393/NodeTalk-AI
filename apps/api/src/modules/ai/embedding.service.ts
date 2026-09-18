@@ -13,23 +13,33 @@ const getHfClient = () => {
 
 export class EmbeddingService{
 
-async createEmbedding(text:string):Promise<number[]>{
+async createEmbedding(text: string): Promise<number[]> {
   try {
-    const hf = getHfClient();
-    const response = await hf.featureExtraction({
-      model: 'sentence-transformers/all-MiniLM-L6-v2',
-      inputs: text,
-    }) as number[];
+    const response = await fetch(
+      'https://router.huggingface.co/hf-inference/models/sentence-transformers/all-MiniLM-L6-v2/pipeline/feature-extraction',
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${env.HUGGINGFACE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ inputs: [text] }), // ← Array me daalo
+      }
+    );
 
-    if (!Array.isArray(response)) {
-      throw new Error('Unexpected Hugging Face response format.');
+    console.log('👉 HF status:', response.status);
+
+    if (!response.ok) {
+      const err = await response.text();
+      throw new Error(`HF error: ${err}`);
     }
 
-    return response;
+    const data = await response.json() as number[][];
+    return data[0]; // ← First element lo
+    
   } catch (error: any) {
-    const message = error?.message || 'Unknown Hugging Face error';
-    console.error('❌ Hugging Face embedding failed:', message);
-    throw new Error(`Embedding service failed: ${message}`);
+    console.error('❌ HF failed:', error.message);
+    throw new Error(`Embedding failed: ${error.message}`);
   }
 }
 async embedDatasource(
