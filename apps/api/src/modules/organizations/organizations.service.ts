@@ -6,7 +6,7 @@ export class OrganizationsService {
 
     async getOrganization(orgId: string) {
         const org = await pgPool.query(
-       'SELECT o.*,COUNT(u.id)as member_count FROM organizations o LEFT JOIN  users u ON u.org.id=o.id WHERE o.id=$1 GROUP BY o.id',[orgId]);
+       'SELECT o.*,COUNT(u.id)as member_count FROM organizations o LEFT JOIN users u ON u.org_id=o.id WHERE o.id=$1 GROUP BY o.id',[orgId]);
           if (org.rows.length === 0) throw new Error('Organization not found');
 
        const members = await pgPool.query(

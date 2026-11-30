@@ -1,46 +1,16 @@
 
 import {pgPool} from '../../config/database';
-import {env} from '../../config/env';
-import { HfInference } from '@huggingface/inference';
-
-const getHfClient = () => {
-  if (!env.HUGGINGFACE_API_KEY) {
-    throw new Error('HUGGINGFACE_API_KEY is missing in environment.');
-  }
-
-  return new HfInference(env.HUGGINGFACE_API_KEY);
-};
+import { ollamaService } from './ollama.service';
 
 export class EmbeddingService{
 
 async createEmbedding(text: string): Promise<number[]> {
-  try {
-    const response = await fetch(
-      'https://router.huggingface.co/hf-inference/models/sentence-transformers/all-MiniLM-L6-v2/pipeline/feature-extraction',
-      {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${env.HUGGINGFACE_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ inputs: [text] }), // ← Array me daalo
-      }
-    );
-
-    console.log('👉 HF status:', response.status);
-
-    if (!response.ok) {
-      const err = await response.text();
-      throw new Error(`HF error: ${err}`);
-    }
-
-    const data = await response.json() as number[][];
-    return data[0]; // ← First element lo
-    
-  } catch (error: any) {
-    console.error('❌ HF failed:', error.message);
-    throw new Error(`Embedding failed: ${error.message}`);
+  const embedding = await ollamaService.embed(text);
+  if (embedding.length !== 384) {
+    throw new Error(`Expected a 384-dimensional embedding, received ${embedding.length}`);
   }
+
+  return embedding;
 }
 async embedDatasource(
     datasourceId:string,

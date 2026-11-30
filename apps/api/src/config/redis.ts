@@ -5,9 +5,7 @@ export const redis = new Redis({
   host: env.REDIS_HOST,
   port: parseInt(env.REDIS_PORT),
   password: env.REDIS_PASSWORD,
-  tls: {
-    rejectUnauthorized: false
-  },
+  ...(env.REDIS_TLS === 'true' ? { tls: { rejectUnauthorized: false } } : {}),
     maxRetriesPerRequest: 3,
   retryStrategy: (times) => {
     if (times > 3) return null;

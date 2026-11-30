@@ -38,7 +38,10 @@ const envSchema = z.object({
 
 GROQ_API_KEY: z.string().optional(),
 GROQ_MODEL: z.string().default('groq/compound'),
-HUGGINGFACE_API_KEY: z.string(),
+HUGGINGFACE_API_KEY: z.string().optional(),
+OLLAMA_BASE_URL: z.string().url().default('http://127.0.0.1:11434'),
+OLLAMA_CHAT_MODEL: z.string().default('llama3.2:3b'),
+OLLAMA_EMBEDDING_MODEL: z.string().default('all-minilm'),
 
   //mino
   AWS_ACCESS_KEY_ID: z.string(),

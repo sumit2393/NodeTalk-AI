@@ -4,7 +4,7 @@ export class UsersService {
 
     async getProfile(userId: string) {
         const result = await pgPool.query(
-            'SELECT u.id, u.email, u.nmae, u.role, u.is_verified,u.created_at,o.id as org_id, o.name as org_name, o.slug as org_slug From users u JOIN organizations o ON u.org_id=o.id where u.id=$1', [userId]);
+            'SELECT u.id, u.email, u.full_name, u.role, u.is_verified,u.created_at,o.id as org_id, o.name as org_name, o.slug as org_slug From users u JOIN organizations o ON u.org_id=o.id where u.id=$1', [userId]);
         if (result.rows.length === 0) {
             throw new Error('User not found');
         }

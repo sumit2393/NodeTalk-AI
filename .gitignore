@@ -26,6 +26,7 @@ task-def-current.json
 
 # Database dumps / local data
 *.sql
+!apps/api/migrations/*.sql
 *.sqlite
 *.db
 node-talk_dump.sql

@@ -1,7 +1,9 @@
 {
   "dependencies": {
     "@langchain/core": "^0.3.80",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "cohere-ai": "^8.1.0",
-    "langchain": "^0.3.37"
+    "langchain": "^0.3.37",
+    "zod": "^4.6.7"
   }
 }
