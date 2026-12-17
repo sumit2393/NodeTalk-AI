@@ -3,6 +3,7 @@ import { aiService } from './ai.service';
 import { embeddingService } from './embedding.service';
 import { pgPool } from '../../config/database';
 import { datasourcesService } from '../datasources/datasources.service';
+import { AiGuardrailsError } from './guardrails.service';
 
 export class AiController {
 
@@ -66,7 +67,11 @@ export class AiController {
       });
 
     } catch (error: any) {
-      res.status(500).json({ success: false, message: error.message });
+      const statusCode = error instanceof AiGuardrailsError ? error.statusCode : 500;
+      res.status(statusCode).json({
+        success: false,
+        message: error?.message || 'AI chat failed'
+      });
     }
   }
 
